@@ -56,6 +56,12 @@
       font-size: 1rem;
       line-height: 1.6;
       color: #4b5563;
+      margin-bottom: 8px;
+    }
+
+    .phone-highlight {
+      font-weight: 600;
+      color: #111827;
     }
   </style>
 </head>
@@ -64,6 +70,29 @@
     <div class="icon">✓</div>
     <h1>Thank you for completing the MyAI quiz</h1>
     <p>You will be sent a payment of 4 dollars as soon as possible.</p>
+    <p id="phone-message"></p>
   </div>
+
+  <script>
+    const url = new URL(window.location.href);
+    const phone = url.searchParams.get("phone") || url.searchParams.get("ref");
+    const messageEl = document.getElementById("phone-message");
+
+    if (phone) {
+      messageEl.textContent = "Payment will be sent to phone number ";
+      const span = document.createElement("span");
+      span.className = "phone-highlight";
+      span.textContent = phone;
+      messageEl.appendChild(span);
+      messageEl.appendChild(document.createTextNode("."));
+
+      if (!url.searchParams.has("ref")) {
+        url.searchParams.set("ref", phone);
+        window.history.replaceState({}, "", url.toString());
+      }
+    } else {
+      messageEl.textContent = "Payment will be sent to the phone number you provided.";
+    }
+  </script>
 </body>
 </html>
