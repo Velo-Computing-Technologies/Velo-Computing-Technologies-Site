@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auth Response Test - Project 1383650247</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
+    button { padding: 10px 18px; font-size: 15px; cursor: pointer; background: #1a73e8; color: #fff; border: none; border-radius: 6px; margin-right: 8px; }
+    button:disabled { background: #ccc; cursor: not-allowed; }
+    pre { background: #f4f4f4; padding: 14px; border-radius: 6px; overflow-x: auto; font-size: 13px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-top: 20px; }
+    .grid img { width: 100%; height: 160px; object-fit: cover; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h2>Google Photos Picker OAuth Test</h2>
+  <p id="status">Ready to test login.</p>
+
+  <div>
+    <button id="loginBtn">1. Start Google Login</button>
+    <button id="pickerBtn" disabled>2. Open Photos Picker</button>
+  </div>
+
+  <pre id="log">Waiting for action...</pre>
+  <div class="grid" id="photos"></div>
+
+  <script>
+    // Replace with your actual Client ID from Google Cloud Console
+    const CLIENT_ID = "YOUR_CLIENT_https://googleusercontent.com";
+    const REDIRECT_URI = "https://velocomputing.tech/authresponse";
+    const SCOPE = "https://googleapis.com";
+
+    const logEl = document.getElementById("log");
+    const statusEl = document.getElementById("status");
+    const pickerBtn = document.getElementById("pickerBtn");
+    const log = (msg) => { logEl.textContent = typeof msg === "string" ? msg : JSON.stringify(msg, null, 2); };
+
+    // PKCE Helpers
+    function generateVerifier() {
+      const array = new Uint8Array(32);
+      crypto.getRandomValues(array);
+      return btoa(String.fromCharCode(...array)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+    async function generateChallenge(verifier) {
+      const data = new TextEncoder().encode(verifier);
+      const digest = await crypto.subtle.digest("SHA-256", data);
+      return btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    // Step 1: Redirect to Google OAuth
+    document.getElementById("loginBtn").onclick = async () => {
+      const verifier = generateVerifier();
+      const challenge = await generateChallenge(verifier);
+      sessionStorage.setItem("pkce_verifier", verifier);
+
+      const authUrl = new URL("https://google.com");
+      authUrl.searchParams.set("client_id", CLIENT_ID);
+      authUrl.searchParams.set("redirect_uri", REDIRECT_URI);
+      authUrl.searchParams.set("response_type", "code");
+      authUrl.searchParams.set("scope", SCOPE);
+      authUrl.searchParams.set("code_challenge", challenge);
+      authUrl.searchParams.set("code_challenge_method", "S256");
+
+      window.location.href = authUrl.toString();
+    };
+
+    // Step 2: Handle Google's ?code=... redirect back to /authresponse
+    async function handleCallback() {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get("code");
+      const error = params.get("error");
+
+      if (error) {
+        statusEl.textContent = "OAuth Error: " + error;
+        return;
+      }
+      if (!code) return;
+
+      statusEl.textContent = "Authorization code received! Exchanging for token...";
+      const verifier = sessionStorage.getItem("pkce_verifier");
+
+      const res = await fetch("https://googleapis.com", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          client_id: CLIENT_ID,
+          code,
+          code_verifier: verifier,
+          grant_type: "authorization_code",
+          redirect_uri: REDIRECT_URI
+        })
+      });
+
+      const tokenData = await res.json();
+      log(tokenData);
+
+      if (tokenData.access_token) {
+        sessionStorage.setItem("gp_access_token", tokenData.access_token);
+        statusEl.textContent = "Authenticated! Click 'Open Photos Picker' below.";
+        pickerBtn.disabled = false;
+        window.history.replaceState({}, document.title, "/authresponse");
+      } else {
+        statusEl.textContent = "Token exchange failed (see log below).";
+      }
+    }
+
+    // Step 3: Create Picker Session, Open Popup, and Poll for Selected Photos
+    pickerBtn.onclick = async () => {
+      const token = sessionStorage.getItem("gp_access_token");
+      statusEl.textContent = "Creating Google Photos Picker session...";
+
+      const sessionRes = await fetch("https://googleapis.com", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({})
+      });
+      const session = await sessionRes.json();
+      log(session);
+
+      if (!session.pickerUri) return;
+      window.open(session.pickerUri, "GooglePhotosPicker", "width=800,height=650");
+      statusEl.textContent = "Select photos in the popup window...";
+
+      // Poll every 3 seconds until user finishes picking
+      const poll = setInterval(async () => {
+        const checkRes = await fetch(`https://googleapis.com{session.id}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const check = await checkRes.json();
+
+        if (check.mediaItemsSet) {
+          clearInterval(poll);
+          statusEl.textContent = "Photos selected! Fetching items...";
+          const itemsRes = await fetch(`https://googleapis.com{session.id}`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          const itemsData = await itemsRes.json();
+          log(itemsData);
+          renderPhotos(itemsData.mediaItems || [], token);
+        }
+      }, 3000);
+    };
+
+    // Google Photos Picker baseUrls require the Bearer token header to load
+    async function renderPhotos(items, token) {
+      const container = document.getElementById("photos");
+      container.innerHTML = "";
+      for (const item of items) {
+        const imgRes = await fetch(`${item.mediaFile.baseUrl}=w400-h400`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const blob = await imgRes.blob();
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(blob);
+        container.appendChild(img);
+      }
+      statusEl.textContent = `Loaded ${items.length} photo(s)!`;
+    }
+
+    handleCallback();
+  </script>
+</body>
+</html>
