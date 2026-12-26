@@ -1,284 +1,81 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Velo One Workspace | Docs, Sheets & Slides</title>
-    <style>
-        :root {
-            --bg-main: #f8fafc;
-            --card-bg: #ffffff;
-            --text-primary: #0f172a;
-            --text-secondary: #475569;
-            --border-color: #e2e8f0;
-            --accent-docs: #2563eb;
-            --accent-sheets: #16a34a;
-            --accent-slides: #ea580c;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>403 - Access Denied</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg-main: #0f172a;
-                --card-bg: #1e293b;
-                --text-primary: #f8fafc;
-                --text-secondary: #94a3b8;
-                --border-color: #334155;
-                --accent-docs: #60a5fa;
-                --accent-sheets: #4ade80;
-                --accent-slides: #fb923c;
-            }
-        }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+    .container {
+      max-width: 480px;
+      text-align: center;
+      background: #ffffff;
+      padding: 3rem 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e2e8f0;
+    }
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-main);
-            color: var(--text-primary);
-            line-height: 1.5;
-            padding: 0;
-        }
+    .error-code {
+      font-size: 5rem;
+      font-weight: 800;
+      color: #ef4444;
+      line-height: 1;
+      margin-bottom: 0.75rem;
+    }
 
-        header {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 24px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--border-color);
-        }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      color: #0f172a;
+    }
 
-        .logo {
-            font-size: 1.25rem;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            color: var(--text-primary);
-            text-decoration: none;
-        }
+    p {
+      font-size: 1rem;
+      color: #64748b;
+      line-height: 1.6;
+      margin-bottom: 2rem;
+    }
 
-        nav a {
-            color: var(--text-secondary);
-            text-decoration: none;
-            font-size: 0.9rem;
-            margin-left: 20px;
-            font-weight: 500;
-        }
+    .btn {
+      display: inline-block;
+      background-color: #0f172a;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 500;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      transition: background-color 0.2s ease;
+    }
 
-        nav a:hover {
-            color: var(--text-primary);
-        }
-
-        .hero {
-            max-width: 800px;
-            margin: 60px auto 40px auto;
-            text-align: center;
-            padding: 0 20px;
-        }
-
-        .hero h1 {
-            font-size: 2.75rem;
-            font-weight: 800;
-            letter-spacing: -0.03em;
-            margin-bottom: 16px;
-            line-height: 1.15;
-        }
-
-        .hero p {
-            font-size: 1.15rem;
-            color: var(--text-secondary);
-            margin-bottom: 32px;
-        }
-
-        .apps-grid {
-            max-width: 1100px;
-            margin: 0 auto 80px auto;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 24px;
-            padding: 0 20px;
-        }
-
-        .app-card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 32px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .badge {
-            display: inline-block;
-            align-self: flex-start;
-            padding: 4px 10px;
-            border-radius: 99px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin-bottom: 16px;
-        }
-
-        .badge-live {
-            background-color: rgba(37, 99, 235, 0.1);
-            color: var(--accent-docs);
-            border: 1px solid rgba(37, 99, 235, 0.2);
-        }
-
-        .badge-dev {
-            background-color: rgba(100, 116, 139, 0.1);
-            color: var(--text-secondary);
-            border: 1px solid var(--border-color);
-        }
-
-        .app-card h2 {
-            font-size: 1.5rem;
-            margin-bottom: 12px;
-            font-weight: 700;
-        }
-
-        .app-card p {
-            color: var(--text-secondary);
-            font-size: 0.95rem;
-            margin-bottom: 24px;
-            flex-grow: 1;
-        }
-
-        .actions {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .btn {
-            display: inline-block;
-            text-align: center;
-            padding: 10px 16px;
-            border-radius: 6px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            text-decoration: none;
-            cursor: pointer;
-            transition: opacity 0.2s;
-        }
-
-        .btn:hover {
-            opacity: 0.9;
-        }
-
-        .btn-primary {
-            background-color: var(--accent-docs);
-            color: #ffffff;
-        }
-
-        .btn-secondary {
-            background-color: transparent;
-            color: var(--text-primary);
-            border: 1px solid var(--border-color);
-        }
-
-        .btn-disabled {
-            background-color: var(--bg-main);
-            color: var(--text-secondary);
-            border: 1px solid var(--border-color);
-            cursor: not-allowed;
-            pointer-events: none;
-            opacity: 0.6;
-        }
-
-        footer {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 32px 20px;
-            border-top: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-        }
-
-        footer a {
-            color: var(--text-secondary);
-            text-decoration: none;
-        }
-
-        footer a:hover {
-            text-decoration: underline;
-        }
-    </style>
+    .btn:hover {
+      background-color: #334155;
+    }
+  </style>
 </head>
 <body>
-
-    <header>
-        <a href="https://docs.velocomputing.tech" class="logo">Velo One Suite</a>
-        <nav>
-            <a href="#apps">Apps</a>
-            <a href="/privacy">Privacy Policy</a>
-            <a href="https://github.com/Velo-Computing-Technologies/Velo-One-Docs" target="_blank" rel="noopener">GitHub</a>
-        </nav>
-    </header>
-
-    <main>
-        <section class="hero">
-            <h1>Enterprise Document & Real-Time Productivity Tools</h1>
-            <p>Velo One provides web app editing and native signed desktop binaries with continuous database sync.</p>
-        </section>
-
-        <section class="apps-grid" id="apps">
-            <!-- VELO ONE DOCS (LIVE NOW) -->
-            <div class="app-card">
-                <div>
-                    <span class="badge badge-live">Live & Ready</span>
-                    <h2>Velo One Docs</h2>
-                    <p>Production-ready document editor featuring exact whitespace preservation, real-time cloud sync, document templates, and compiled Windows desktop builds.</p>
-                </div>
-                <div class="actions">
-                    <a href="docs.velocomputing.tech" class="btn btn-primary">Launch Web Editor</a>
-                    <a href="/downloads/VeloOneDocs.exe" class="btn btn-secondary">Download Windows App (.exe)</a>
-                </div>
-            </div>
-
-            <!-- VELO ONE SHEETS (IN DEVELOPMENT) -->
-            <div class="app-card">
-                <div>
-                    <span class="badge badge-dev">In Development</span>
-                    <h2>Velo One Sheets</h2>
-                    <p>High-performance spreadsheet tool designed for rapid data manipulation, relational database persistence, and offline grid processing.</p>
-                </div>
-                <div class="actions">
-                    <span class="btn btn-disabled">Coming Soon</span>
-                </div>
-            </div>
-
-            <!-- VELO ONE SLIDES (IN DEVELOPMENT) -->
-            <div class="app-card">
-                <div>
-                    <span class="badge badge-dev">In Development</span>
-                    <h2>Velo One Slides</h2>
-                    <p>Presentation software engineered for structured technical decks, slide state synchronization, and clean offline presentation display.</p>
-                </div>
-                <div class="actions">
-                    <span class="btn btn-disabled">Coming Soon</span>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <footer>
-        <div>&copy; 2026 Velo Computing Technologies</div>
-        <div>
-            <a href="/privacy">Privacy Policy</a>
-        </div>
-    </footer>
-
+  <main class="container">
+    <div class="error-code">403</div>
+    <h1>Access Denied</h1>
+    <p>You don't have permission to view this page. If you believe this is a mistake, please contact your administrator.</p>
+    <a href="/" class="btn">Return Home</a>
+  </main>
 </body>
 </html>
