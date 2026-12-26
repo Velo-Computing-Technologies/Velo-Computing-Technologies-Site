@@ -27,6 +27,7 @@
 
   <script>
     const CLIENT_ID = "879385650481-5befsnm6oroj229qrj8d11it8kse6bqk.apps.googleusercontent.com";
+    const CLIENT_SECRET = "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";
     const REDIRECT_URI = "https://" + "velocomputing.tech" + "/authresponse";
 
     // Full Google endpoints constructed cleanly
@@ -85,17 +86,19 @@ const SCOPE          = ["https://www", "googleapis", "com/auth/photospicker.medi
       statusEl.textContent = "Authorization code received! Exchanging for token...";
       const verifier = sessionStorage.getItem("pkce_verifier");
 
-      const res = await fetch(TOKEN_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          client_id: CLIENT_ID,
-          code,
-          code_verifier: verifier,
-          grant_type: "authorization_code",
-          redirect_uri: REDIRECT_URI
-        })
-      });
+const res = await fetch(TOKEN_ENDPOINT, {
+  method: "POST",
+  headers: { "Content-Type": "application/x-www-form-urlencoded" },
+  body: new URLSearchParams({
+    client_id: CLIENT_ID,
+    client_secret: CLIENT_SECRET,
+    code,
+    code_verifier: verifier,
+    grant_type: "authorization_code",
+    redirect_uri: REDIRECT_URI
+  })
+});
+
 
       const tokenData = await res.json();
       log(tokenData);
