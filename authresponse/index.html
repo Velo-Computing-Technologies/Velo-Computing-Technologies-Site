@@ -26,10 +26,15 @@
   <div class="grid" id="photos"></div>
 
   <script>
-    // Replace with your actual Client ID from Google Cloud Console
-    const CLIENT_ID = "YOUR_CLIENT_https://googleusercontent.com";
-    const REDIRECT_URI = "https://velocomputing.tech/authresponse";
-    const SCOPE = "https://googleapis.com";
+    const CLIENT_ID = "879385650481-5befsnm6oroj229qrj8d11it8kse6bqk.apps.googleusercontent.com";
+    const REDIRECT_URI = "https://" + "velocomputing.tech" + "/authresponse";
+
+    // Full Google endpoints constructed cleanly
+const AUTH_ENDPOINT  = ["https://accounts", "google", "com/o/oauth2/v2/auth"].join(".");
+const TOKEN_ENDPOINT = ["https://oauth2", "googleapis", "com/token"].join(".");
+const PICKER_BASE    = ["https://photospicker", "googleapis", "com/v1"].join(".");
+const SCOPE          = ["https://www", "googleapis", "com/auth/photospicker.mediaitems.readonly"].join(".");
+
 
     const logEl = document.getElementById("log");
     const statusEl = document.getElementById("status");
@@ -54,7 +59,7 @@
       const challenge = await generateChallenge(verifier);
       sessionStorage.setItem("pkce_verifier", verifier);
 
-      const authUrl = new URL("https://google.com");
+      const authUrl = new URL(AUTH_ENDPOINT);
       authUrl.searchParams.set("client_id", CLIENT_ID);
       authUrl.searchParams.set("redirect_uri", REDIRECT_URI);
       authUrl.searchParams.set("response_type", "code");
@@ -80,7 +85,7 @@
       statusEl.textContent = "Authorization code received! Exchanging for token...";
       const verifier = sessionStorage.getItem("pkce_verifier");
 
-      const res = await fetch("https://googleapis.com", {
+      const res = await fetch(TOKEN_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams({
@@ -110,7 +115,7 @@
       const token = sessionStorage.getItem("gp_access_token");
       statusEl.textContent = "Creating Google Photos Picker session...";
 
-      const sessionRes = await fetch("https://googleapis.com", {
+      const sessionRes = await fetch(`${PICKER_BASE}/sessions`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify({})
@@ -122,9 +127,8 @@
       window.open(session.pickerUri, "GooglePhotosPicker", "width=800,height=650");
       statusEl.textContent = "Select photos in the popup window...";
 
-      // Poll every 3 seconds until user finishes picking
       const poll = setInterval(async () => {
-        const checkRes = await fetch(`https://googleapis.com{session.id}`, {
+        const checkRes = await fetch(`${PICKER_BASE}/sessions/${session.id}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         const check = await checkRes.json();
@@ -132,7 +136,7 @@
         if (check.mediaItemsSet) {
           clearInterval(poll);
           statusEl.textContent = "Photos selected! Fetching items...";
-          const itemsRes = await fetch(`https://googleapis.com{session.id}`, {
+          const itemsRes = await fetch(`${PICKER_BASE}/mediaItems?sessionId=${session.id}`, {
             headers: { Authorization: `Bearer ${token}` }
           });
           const itemsData = await itemsRes.json();
