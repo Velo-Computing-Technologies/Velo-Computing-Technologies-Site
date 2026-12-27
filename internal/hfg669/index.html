@@ -3,82 +3,91 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Project Details - Velo Computing Technologies</title>
+  <title>Velo Digital Photo Frame — Velo Computing Technologies</title>
   <style>
     body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background-color: #ffffff;
-      color: #111827;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      padding: 1.5rem;
+      line-height: 1.6;
+      color: #222;
+      max-width: 760px;
+      margin: 40px auto;
+      padding: 0 20px;
     }
-
-    main {
-      width: 100%;
-      max-width: 380px;
+    header {
+      border-bottom: 1px solid #e0e0e0;
+      padding-bottom: 1.25rem;
+      margin-bottom: 2rem;
     }
-
-    .details {
-      margin: 0 0 1.5rem 0;
-      padding: 0;
+    h1 {
+      font-size: 1.9rem;
+      margin: 0 0 0.35rem 0;
     }
-
-    .row {
-      display: flex;
-      justify-content: space-between;
-      padding: 0.75rem 0;
-      border-bottom: 1px solid #f3f4f6;
-      font-size: 1rem;
+    .subtitle {
+      color: #555;
+      font-size: 1.05rem;
+      margin: 0;
     }
-
-    .label {
-      color: #6b7280;
+    h2 {
+      font-size: 1.25rem;
+      margin-top: 1.75rem;
+      margin-bottom: 0.5rem;
     }
-
-    .value {
-      font-weight: 500;
-      color: #111827;
+    ul {
+      padding-left: 1.25rem;
     }
-
-    .footer {
-      text-align: center;
+    li {
+      margin-bottom: 0.5rem;
     }
-
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid #e0e0e0;
+      font-size: 0.95rem;
+      color: #555;
+    }
     a {
-      font-size: 0.875rem;
-      color: #6b7280;
+      color: #0b57d0;
       text-decoration: none;
     }
-
     a:hover {
-      color: #111827;
       text-decoration: underline;
     }
   </style>
 </head>
 <body>
+  <header>
+    <h1>Velo Digital Photo Frame</h1>
+    <p class="subtitle">A dedicated slideshow display powered by Google Photos &mdash; built by Velo Computing Technologies</p>
+  </header>
+
   <main>
-    <div class="details">
-      <div class="row">
-        <span class="label">Project ID</span>
-        <span class="value">1383650247</span>
-      </div>
-      <div class="row">
-        <span class="label">Project Name</span>
-        <span class="value">Digital Photo Frame</span>
-      </div>
-      <div class="row">
-        <span class="label">Project Cost</span>
-        <span class="value">$300</span>
-      </div>
-    </div>
-    <div class="footer">
-      <a href="https://velocomputing.tech/internal/hfg669/privacy">Privacy Policy</a>
-    </div>
+    <h2>About the Application</h2>
+    <p>
+      <strong>Velo Digital Photo Frame</strong> is a custom software and hardware display solution that turns a dedicated screen into a personal photo frame. Users connect their Google Account to showcase curated memories directly from Google Photos.
+    </p>
+
+    <h2>How It Works</h2>
+    <ul>
+      <li><strong>Sign in with Google:</strong> Authenticate securely using your Google Account during frame setup.</li>
+      <li><strong>Pick Your Memories:</strong> Use the official Google Photos Picker to manually choose the exact photos and videos you want to display.</li>
+      <li><strong>Automatic Slideshow:</strong> Your selected media streams directly to the frame with zero manual file transfers.</li>
+    </ul>
+
+    <h2>Privacy &amp; Data Protection</h2>
+    <p>
+      Your privacy comes first. Velo Digital Photo Frame only accesses the specific photos and videos you select in the Google Photos Picker (<code>photospicker.mediaitems.readonly</code>). We never scan your full photo library, store your media on external servers, or share your data with third parties.
+    </p>
+    <p>
+      For complete details, read our <a href="/internal/hfg669/privacy/">Privacy Policy</a>.
+    </p>
   </main>
+
+  <footer>
+    <p>
+      <strong>Developer:</strong> Velo Computing Technologies<br>
+      <strong>Support &amp; Inquiries:</strong> <a href="mailto:harshavardhana.shastri@velocomputing.tech">harshavardhana.shastri@velocomputing.tech</a><br>
+      <a href="/internal/hfg669/privacy/">Privacy Policy</a>
+    </p>
+  </footer>
 </body>
 </html>
