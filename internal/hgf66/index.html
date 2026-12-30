@@ -9,6 +9,7 @@
     :root {
       --bg: #0f172a;
       --panel: #1e293b;
+      --panel-2: #162033;
       --panel-light: #334155;
       --text: #f1f5f9;
       --muted: #94a3b8;
@@ -19,69 +20,146 @@
       --border: #334155;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+
+    html { scroll-behavior: smooth; }
 
     body {
       background: var(--bg);
       color: var(--text);
-      padding: 20px;
-      line-height: 1.5;
+      line-height: 1.6;
       min-height: 100vh;
     }
 
     .hidden { display: none !important; }
 
-    /* Public Landing / Google OAuth Login Screen */
-    .login-wrapper {
-      min-height: calc(100vh - 40px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Public Comprehensive Home Screen */
+    .home-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
     }
 
-    .login-card {
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 20px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 28px;
+      position: sticky;
+      top: 12px;
+      z-index: 50;
+    }
+
+    .brand-mark {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--accent);
+      letter-spacing: 0.01em;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.9rem;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 32px;
+    }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; }
+    }
+
+    .hero-panel, .auth-panel, .section-card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 36px 32px;
-      width: 100%;
-      max-width: 520px;
-      text-align: left;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      padding: 28px;
     }
 
-    .login-card h1 {
-      font-size: 1.7rem;
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
       color: var(--accent);
-      margin-bottom: 10px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
     }
 
-    .login-card .lead {
-      color: var(--muted);
-      font-size: 0.96rem;
-      margin-bottom: 18px;
-    }
-
-    .feature-list {
-      list-style: none;
-      display: grid;
-      gap: 8px;
-      margin-bottom: 22px;
-      font-size: 0.92rem;
+    .hero-panel h1 {
+      font-size: clamp(1.9rem, 3.5vw, 2.65rem);
+      line-height: 1.15;
       color: var(--text);
+      margin-bottom: 14px;
     }
 
-    .feature-list li {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 12px;
-    }
-
-    .privacy-note {
-      font-size: 0.85rem;
+    .hero-panel p {
       color: var(--muted);
-      margin-bottom: 20px;
+      font-size: 1rem;
+      margin-bottom: 16px;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .metric {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.25rem;
+      color: var(--accent);
+    }
+
+    .metric span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .auth-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .auth-panel h2 {
+      font-size: 1.3rem;
+      margin-bottom: 8px;
+    }
+
+    .auth-panel p {
+      color: var(--muted);
+      font-size: 0.92rem;
     }
 
     .google-btn {
@@ -93,10 +171,10 @@
       background: #ffffff;
       color: #0f172a;
       border: 1px solid #cbd5e1;
-      padding: 12px 16px;
+      padding: 13px 16px;
       border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.95rem;
+      font-weight: 700;
+      font-size: 0.96rem;
       cursor: pointer;
       transition: background 0.15s, transform 0.1s;
     }
@@ -105,29 +183,139 @@
     .google-btn:active { transform: scale(0.99); }
     .google-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .legal-links {
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      font-size: 0.85rem;
+    .auth-meta {
+      font-size: 0.82rem;
       color: var(--muted);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .sections-stack {
+      display: grid;
+      gap: 24px;
+    }
+
+    .section-card h2 {
+      font-size: 1.35rem;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .section-card > p {
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .feature-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .feature-box h3 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .feature-box p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .chip-row {
       display: flex;
-      justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
+      margin-top: 8px;
     }
 
-    .legal-links a {
-      color: var(--accent);
-      text-decoration: none;
+    .chip {
+      font-size: 0.82rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 11px;
+      border-radius: 999px;
     }
 
-    .legal-links a:hover { text-decoration: underline; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
 
-    /* App Layout */
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    details {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    details p {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .site-footer {
+      margin-top: 32px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Authenticated App */
     .container {
       max-width: 1150px;
       margin: 0 auto;
+      padding: 20px;
     }
 
     header {
@@ -141,7 +329,7 @@
       border-bottom: 1px solid var(--border);
     }
 
-    h1 { font-size: 1.6rem; color: var(--accent); }
+    header h1 { font-size: 1.6rem; color: var(--accent); }
     .stats { color: var(--muted); font-size: 0.9rem; }
 
     .user-controls {
@@ -230,10 +418,7 @@
       border-color: transparent;
     }
 
-    .form-actions {
-      display: flex;
-      gap: 8px;
-    }
+    .form-actions { display: flex; gap: 8px; }
 
     .toolbar {
       display: flex;
@@ -269,9 +454,7 @@
       font-weight: 700;
     }
 
-    .region-section {
-      margin-bottom: 28px;
-    }
+    .region-section { margin-bottom: 28px; }
 
     .region-header {
       display: flex;
@@ -317,17 +500,9 @@
       border-radius: 4px;
     }
 
-    .card-name {
-      font-size: 1.05rem;
-      font-weight: 700;
-      word-break: break-word;
-    }
+    .card-name { font-size: 1.05rem; font-weight: 700; word-break: break-word; }
 
-    .badges {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .badge {
       font-size: 0.75rem;
@@ -352,17 +527,8 @@
       border-top: 1px solid var(--border);
     }
 
-    .qty-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .qty-val {
-      min-width: 24px;
-      text-align: center;
-      font-weight: 700;
-    }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-val { min-width: 24px; text-align: center; font-weight: 700; }
 
     .empty-state {
       text-align: center;
@@ -389,51 +555,221 @@
       z-index: 1000;
     }
 
-    #statusToast.error {
-      background: var(--danger);
-      color: #ffffff;
-    }
-
-    #statusToast.show {
-      opacity: 1;
-      visibility: visible;
-    }
+    #statusToast.error { background: var(--danger); color: #ffffff; }
+    #statusToast.show { opacity: 1; visibility: visible; }
   </style>
 </head>
 <body>
 
-  <!-- Public Landing / Google OAuth Login Screen -->
-  <div id="loginScreen" class="login-wrapper">
-    <main class="login-card">
-      <h1>Pokemon card collector</h1>
-      <p class="lead">
-        A personal inventory tool for cataloging Pokemon trading cards by region, card number, rarity, and quantity.
-      </p>
-      <ul class="feature-list">
-        <li><strong>Region &amp; Rarity Grouping:</strong> Organize cards across Kanto, Johto, Hoenn, Sinnoh, Paldea, and more.</li>
-        <li><strong>Search &amp; Quantity Tracking:</strong> Filter by name or number, adjust duplicate counts, and edit entries.</li>
-        <li><strong>Per-Account Cloud Storage:</strong> Cards are stored in Supabase under your signed-in account with Row Level Security.</li>
-      </ul>
-      <p class="privacy-note">
-        Sign-in uses Google OAuth only. Your basic Google profile identifies your session; card rows are scoped to your user ID.
-      </p>
-      <button id="googleLoginBtn" class="google-btn" onclick="signInWithGoogle()">
-        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
-          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-        </svg>
-        Continue with Google
-      </button>
-      <div class="legal-links">
-        <span>Google OAuth only</span>
+  <!-- Comprehensive Public Home Screen (Unauthenticated View) -->
+  <div id="loginScreen" class="home-shell">
+    <nav class="top-nav" aria-label="Primary">
+      <div class="brand-mark">Pokemon card collector</div>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#regions">Regions &amp; Rarities</a>
+        <a href="#architecture">Data &amp; Security</a>
+        <a href="#faq">FAQ</a>
+        <a href="./privacy">Privacy Policy</a>
+        <button class="small" onclick="document.getElementById('googleLoginBtn').scrollIntoView({ behavior: 'smooth', block: 'center' })">Sign In</button>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="hero-panel">
+        <div class="eyebrow">Public Overview &bull; Google OAuth Only</div>
+        <h1>Pokemon card collector</h1>
+        <p>
+          A structured web inventory application for cataloging trading cards by region, card number, rarity or print
+          finish, and duplicate count. Built for collectors who want fast filtering, clean grouping, and per-user
+          cloud persistence in Supabase instead of scattered local JSON backups.
+        </p>
+        <p>
+          Visitors can inspect the full feature set, supported categories, data-handling disclosures, and FAQ below
+          without signing in. Private card records are never exposed prior to authentication.
+        </p>
+        <div class="hero-metrics">
+          <div class="metric">
+            <strong>11</strong>
+            <span>Region buckets including Other</span>
+          </div>
+          <div class="metric">
+            <strong>13</strong>
+            <span>Rarity &amp; print finishes</span>
+          </div>
+          <div class="metric">
+            <strong>RLS</strong>
+            <span>Per-user database isolation</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="auth-panel" aria-label="Google Sign-In">
+        <div>
+          <h2>Access Your Collection</h2>
+          <p>
+            Sign in with your Google account to load, create, edit, adjust quantities, and delete cards stored in your
+            private Supabase collection.
+          </p>
+        </div>
+
+        <button id="googleLoginBtn" class="google-btn" onclick="signInWithGoogle()">
+          <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          Continue with Google
+        </button>
+
+        <div class="auth-meta">
+          <div><strong>Authentication:</strong> Google OAuth 2.0 only (no passwords)</div>
+          <div><strong>Storage:</strong> Supabase PostgreSQL (<code>cards</code> table)</div>
+          <div><strong>Support:</strong> <code>harshavardhana.shastri@velocomputing.tech</code></div>
+          <div><strong>Policy:</strong> <a href="./privacy">Read the Privacy Policy</a></div>
+        </div>
+      </aside>
+    </section>
+
+    <div class="sections-stack">
+      <section id="features" class="section-card">
+        <h2>Core Capabilities</h2>
+        <p>Everything in the workspace is designed around fast binder auditing, duplicate tracking, and clean sorting.</p>
+        <div class="grid-3">
+          <div class="feature-box">
+            <h3>Full CRUD Inventory</h3>
+            <p>Add new cards with number, name, rarity, region, and quantity; edit existing records; or delete entries directly from your Supabase table.</p>
+          </div>
+          <div class="feature-box">
+            <h3>Instant Quantity Controls</h3>
+            <p>Increment or decrement duplicate counts with one click while keeping quantities clamped to at least 1 copy per row.</p>
+          </div>
+          <div class="feature-box">
+            <h3>Multi-Facet Filtering &amp; Sorting</h3>
+            <p>Search by card name or collector number, filter by rarity tier or region tab, and sort numerically, alphabetically, or by type.</p>
+          </div>
+          <div class="feature-box">
+            <h3>Region Counters</h3>
+            <p>Each region section displays both unique card count and total copy count so you can track master sets and binder slots at a glance.</p>
+          </div>
+          <div class="feature-box">
+            <h3>Session-Aware UI</h3>
+            <p>Uses Supabase Auth session listeners to restore signed-in sessions, display your Google profile avatar/name, and sign out cleanly.</p>
+          </div>
+          <div class="feature-box">
+            <h3>No Local JSON Lock-In</h3>
+            <p>Eliminates manual JSON export/import as the primary store by persisting every mutation straight to PostgreSQL.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="regions" class="section-card">
+        <h2>Supported Regions &amp; Rarity Tiers</h2>
+        <p>Cards are grouped into regional sections and color-coded badges for rapid visual scanning.</p>
+        <div class="grid-2">
+          <div class="feature-box">
+            <h3>Regions</h3>
+            <div class="chip-row">
+              <span class="chip">Kanto</span>
+              <span class="chip">Johto</span>
+              <span class="chip">Hoenn</span>
+              <span class="chip">Sinnoh</span>
+              <span class="chip">Unova</span>
+              <span class="chip">Kalos</span>
+              <span class="chip">Alola</span>
+              <span class="chip">Galar</span>
+              <span class="chip">Hisui</span>
+              <span class="chip">Paldea</span>
+              <span class="chip">Other</span>
+            </div>
+          </div>
+          <div class="feature-box">
+            <h3>Types / Rarities</h3>
+            <div class="chip-row">
+              <span class="chip">Normal</span>
+              <span class="chip">Reverse Holo</span>
+              <span class="chip">Holo</span>
+              <span class="chip">EX</span>
+              <span class="chip">ex</span>
+              <span class="chip">GX</span>
+              <span class="chip">V</span>
+              <span class="chip">VMAX</span>
+              <span class="chip">VSTAR</span>
+              <span class="chip">Full Art</span>
+              <span class="chip">Illustration Rare</span>
+              <span class="chip">Secret Rare</span>
+              <span class="chip">Promo</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="architecture" class="section-card">
+        <h2>Data Flow, Privacy &amp; Security</h2>
+        <p>Summary of what data is handled, where it lives, and how access is restricted.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Role</th>
+              <th>Access / Protection</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Google OAuth 2.0</td>
+              <td>Authenticates user identity and supplies basic profile fields (email, name, avatar).</td>
+              <td>No passwords stored by the app; user can revoke access in Google Account permissions.</td>
+            </tr>
+            <tr>
+              <td>Supabase Auth</td>
+              <td>Manages OAuth callback exchange, access/refresh tokens, and session state.</td>
+              <td>Client initialized with publishable key (<code>sb_publishable_...</code>); no secret/service keys in HTML.</td>
+            </tr>
+            <tr>
+              <td>Supabase PostgreSQL (<code>cards</code>)</td>
+              <td>Stores <code>id</code>, <code>user_id</code>, <code>number</code>, <code>name</code>, <code>type</code>, <code>region</code>, <code>qty</code>, and <code>created_at</code>.</td>
+              <td>Row Level Security policies enforce <code>auth.uid() = user_id</code> on select, insert, update, and delete.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="faq" class="section-card">
+        <h2>Frequently Asked Questions</h2>
+        <details open>
+          <summary>Why is there a public home page before Google sign-in?</summary>
+          <p>So visitors, evaluators, and automated checks can read what Pokemon card collector does, inspect its privacy disclosures, and access the Privacy Policy without hitting a login wall.</p>
+        </details>
+        <details>
+          <summary>Can other users see my cards if the app is public?</summary>
+          <p>No. Row Level Security on the <code>cards</code> table restricts queries and mutations to rows matching the authenticated user&rsquo;s <code>user_id</code>.</p>
+        </details>
+        <details>
+          <summary>Is there email/password login?</summary>
+          <p>No. This frontend only exposes Google OAuth sign-in via Supabase Auth.</p>
+        </details>
+        <details>
+          <summary>How do I request deletion of my stored cards?</summary>
+          <p>Delete individual cards inside the app or contact <code>harshavardhana.shastri@velocomputing.tech</code> with the Google email address used to sign in. See the <a href="./privacy">Privacy Policy</a> for full details.</p>
+        </details>
+      </section>
+    </div>
+
+    <footer class="site-footer">
+      <div>
+        <strong>Pokemon card collector</strong> &bull; Support: <code>harshavardhana.shastri@velocomputing.tech</code>
+      </div>
+      <div>
+        <a href="#features">Features</a> &bull;
+        <a href="#architecture">Security</a> &bull;
         <a href="./privacy">Privacy Policy</a>
       </div>
-    </main>
+    </footer>
   </div>
 
-  <!-- Main App -->
+  <!-- Authenticated Main App -->
   <div id="appContainer" class="container hidden">
     <header>
       <div>
