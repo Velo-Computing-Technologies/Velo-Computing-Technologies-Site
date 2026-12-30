@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Card Collection Organizer</title>
+  <title>Pokemon card collector</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -31,7 +31,7 @@
 
     .hidden { display: none !important; }
 
-    /* Login Screen */
+    /* Public Login / Overview Screen (visible before auth for OAuth branding checks) */
     .login-wrapper {
       min-height: calc(100vh - 40px);
       display: flex;
@@ -45,21 +45,21 @@
       border-radius: 14px;
       padding: 36px 32px;
       width: 100%;
-      max-width: 400px;
+      max-width: 440px;
       text-align: center;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
     }
 
     .login-card h1 {
-      font-size: 1.6rem;
+      font-size: 1.65rem;
       color: var(--accent);
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .login-card p {
       color: var(--muted);
       font-size: 0.95rem;
-      margin-bottom: 26px;
+      margin-bottom: 24px;
     }
 
     .google-btn {
@@ -82,6 +82,21 @@
     .google-btn:hover { background: #f1f5f9; }
     .google-btn:active { transform: scale(0.99); }
     .google-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .legal-links {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .legal-links a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .legal-links a:hover { text-decoration: underline; }
 
     /* App Layout */
     .container {
@@ -357,11 +372,13 @@
 </head>
 <body>
 
-  <!-- Google OAuth Login Screen -->
+  <!-- Public Landing / Google OAuth Login Screen -->
   <div id="loginScreen" class="login-wrapper">
-    <div class="login-card">
-      <h1>Card Collection Organizer</h1>
-      <p>Sign in with your Google account to access and sync your card collection.</p>
+    <main class="login-card">
+      <h1>Pokemon card collector</h1>
+      <p>
+        Catalog and organize your Pokemon card collection by region, card number, rarity, and quantity in Supabase.
+      </p>
       <button id="googleLoginBtn" class="google-btn" onclick="signInWithGoogle()">
         <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
           <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -371,14 +388,17 @@
         </svg>
         Continue with Google
       </button>
-    </div>
+      <div class="legal-links">
+        <a href="https://velocomputing.tech/internal/hgf66/privacy">Privacy Policy</a>
+      </div>
+    </main>
   </div>
 
   <!-- Main App -->
   <div id="appContainer" class="container hidden">
     <header>
       <div>
-        <h1>Card Collection Organizer</h1>
+        <h1>Pokemon card collector</h1>
         <div class="stats" id="statsText">0 unique cards • 0 total</div>
       </div>
       <div class="user-controls">
@@ -386,6 +406,7 @@
           <img id="userAvatar" class="user-avatar hidden" alt="Avatar" />
           <span id="userEmail"></span>
         </div>
+        <a href="./privacy" style="color: var(--accent); font-size: 0.85rem; text-decoration: none;">Privacy</a>
         <button class="secondary" onclick="signOut()">Sign Out</button>
       </div>
     </header>
@@ -470,11 +491,10 @@
   <div id="statusToast">Saved!</div>
 
   <script>
-    // 1. Replace these with your Supabase project's URL and Anon Key
+    // Replace these with your Supabase project's URL and publishable key (sb_publishable_...)
     const SUPABASE_URL = 'https://jamngywjzceueizwphzr.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_u19qq7RO7ZSJvaEwAczCNg_xIlSaDEc';
 
-    // Supabase automatically manages OAuth tokens & session persistence
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const REGIONS = [
@@ -486,7 +506,6 @@
     let cards = [];
     let activeRegion = 'ALL';
 
-    // Populate region dropdown
     const regionSelect = document.getElementById('cardRegion');
     REGIONS.forEach(r => {
       const opt = document.createElement('option');
@@ -503,8 +522,6 @@
       clearTimeout(toast._timer);
       toast._timer = setTimeout(() => toast.classList.remove('show'), 2400);
     }
-
-    // --- Authentication (Google OAuth only via Supabase) ---
 
     async function signInWithGoogle() {
       const btn = document.getElementById('googleLoginBtn');
@@ -541,7 +558,6 @@
         loginScreen.classList.add('hidden');
         appContainer.classList.remove('hidden');
 
-        // Display user info from Google OAuth metadata
         document.getElementById('userEmail').textContent =
           currentUser.user_metadata?.full_name || currentUser.email;
 
@@ -563,17 +579,13 @@
       }
     }
 
-    // Listen for auth state changes (handles OAuth redirect token exchange & token refresh)
     sb.auth.onAuthStateChange((_event, session) => {
       handleSession(session);
     });
 
-    // Check existing session on initial load
     sb.auth.getSession().then(({ data: { session } }) => {
       handleSession(session);
     });
-
-    // --- Supabase Database CRUD ---
 
     async function loadCards() {
       const container = document.getElementById('collectionContainer');
@@ -707,8 +719,6 @@
       showToast('Quantity updated');
       render();
     }
-
-    // --- UI Rendering ---
 
     function getBadgeClass(type) {
       if (type === 'Normal') return 'badge-normal';
