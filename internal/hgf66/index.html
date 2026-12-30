@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Card Collection Organizer</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-light: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Login Screen */
+    .login-wrapper {
+      min-height: calc(100vh - 40px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 36px 32px;
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .login-card h1 {
+      font-size: 1.6rem;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .login-card p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 26px;
+    }
+
+    .google-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .google-btn:hover { background: #f1f5f9; }
+    .google-btn:active { transform: scale(0.99); }
+    .google-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* App Layout */
+    .container {
+      max-width: 1150px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 { font-size: 1.6rem; color: var(--accent); }
+    .stats { color: var(--muted); font-size: 0.9rem; }
+
+    .user-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 5px 12px 5px 6px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    .user-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.15s;
+    }
+
+    button:hover { background: var(--accent-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.secondary { background: var(--panel-light); color: var(--text); }
+    button.secondary:hover { background: #475569; }
+    button.danger { background: var(--danger); color: white; }
+    button.danger:hover { background: #dc2626; }
+    button.small { padding: 4px 8px; font-size: 0.8rem; }
+
+    .card-form {
+      background: var(--panel);
+      padding: 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    input, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .toolbar input { flex: 1; min-width: 200px; }
+
+    .region-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .tab {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .region-section {
+      margin-bottom: 28px;
+    }
+
+    .region-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--panel-light);
+    }
+
+    .region-header h2 { font-size: 1.2rem; color: var(--text); }
+    .region-count { font-size: 0.85rem; color: var(--muted); }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+    }
+
+    .card-item {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .card-number {
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .card-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 12px;
+      text-transform: uppercase;
+    }
+
+    .badge-normal { background: #334155; color: #e2e8f0; }
+    .badge-holo { background: #1d4ed8; color: #dbeafe; }
+    .badge-ex { background: #9333ea; color: #f3e8ff; }
+    .badge-v { background: #b45309; color: #fef3c7; }
+    .badge-rare { background: #be123c; color: #ffe4e6; }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-val {
+      min-width: 24px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 20px;
+      background: var(--panel);
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+    }
+
+    #statusToast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--success);
+      color: #052e16;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 1000;
+    }
+
+    #statusToast.error {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    #statusToast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- Google OAuth Login Screen -->
+  <div id="loginScreen" class="login-wrapper">
+    <div class="login-card">
+      <h1>Card Collection Organizer</h1>
+      <p>Sign in with your Google account to access and sync your card collection.</p>
+      <button id="googleLoginBtn" class="google-btn" onclick="signInWithGoogle()">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        Continue with Google
+      </button>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="appContainer" class="container hidden">
+    <header>
+      <div>
+        <h1>Card Collection Organizer</h1>
+        <div class="stats" id="statsText">0 unique cards • 0 total</div>
+      </div>
+      <div class="user-controls">
+        <div class="user-pill">
+          <img id="userAvatar" class="user-avatar hidden" alt="Avatar" />
+          <span id="userEmail"></span>
+        </div>
+        <button class="secondary" onclick="signOut()">Sign Out</button>
+      </div>
+    </header>
+
+    <form class="card-form" id="cardForm" onsubmit="handleFormSubmit(event)">
+      <input type="hidden" id="editId" />
+
+      <div class="form-group">
+        <label for="cardNumber">Card Number *</label>
+        <input type="text" id="cardNumber" placeholder="e.g. 025/198 or #006" required />
+      </div>
+
+      <div class="form-group">
+        <label for="cardName">Card Name *</label>
+        <input type="text" id="cardName" placeholder="e.g. Charizard" required />
+      </div>
+
+      <div class="form-group">
+        <label for="cardType">Type / Rarity</label>
+        <select id="cardType">
+          <option value="Normal">Normal</option>
+          <option value="Reverse Holo">Reverse Holo</option>
+          <option value="Holo">Holo</option>
+          <option value="EX">EX</option>
+          <option value="ex">ex</option>
+          <option value="GX">GX</option>
+          <option value="V">V</option>
+          <option value="VMAX">VMAX</option>
+          <option value="VSTAR">VSTAR</option>
+          <option value="Full Art">Full Art</option>
+          <option value="Illustration Rare">Illustration Rare</option>
+          <option value="Secret Rare">Secret Rare</option>
+          <option value="Promo">Promo</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="cardRegion">Region</label>
+        <select id="cardRegion"></select>
+      </div>
+
+      <div class="form-group">
+        <label for="cardQty">Quantity</label>
+        <input type="number" id="cardQty" min="1" value="1" required />
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" id="submitBtn">Add Card</button>
+        <button type="button" class="secondary" id="cancelEditBtn" style="display:none" onclick="resetForm()">Cancel</button>
+      </div>
+    </form>
+
+    <div class="toolbar">
+      <input type="text" id="searchInput" placeholder="Search by name or number..." oninput="render()" />
+      <select id="typeFilter" onchange="render()">
+        <option value="ALL">All Types</option>
+        <option value="Normal">Normal</option>
+        <option value="Reverse Holo">Reverse Holo</option>
+        <option value="Holo">Holo</option>
+        <option value="EX">EX</option>
+        <option value="ex">ex</option>
+        <option value="GX">GX</option>
+        <option value="V">V</option>
+        <option value="VMAX">VMAX</option>
+        <option value="VSTAR">VSTAR</option>
+        <option value="Full Art">Full Art</option>
+        <option value="Illustration Rare">Illustration Rare</option>
+        <option value="Secret Rare">Secret Rare</option>
+        <option value="Promo">Promo</option>
+      </select>
+      <select id="sortBy" onchange="render()">
+        <option value="number">Sort by Number</option>
+        <option value="name">Sort by Name</option>
+        <option value="type">Sort by Type</option>
+      </select>
+    </div>
+
+    <div class="region-tabs" id="regionTabs"></div>
+    <div id="collectionContainer"></div>
+  </div>
+
+  <div id="statusToast">Saved!</div>
+
+  <script>
+    // 1. Replace these with your Supabase project's URL and Anon Key
+    const SUPABASE_URL = 'https://jamngywjzceueizwphzr.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_u19qq7RO7ZSJvaEwAczCNg_xIlSaDEc';
+
+    // Supabase automatically manages OAuth tokens & session persistence
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const REGIONS = [
+      'Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Unova',
+      'Kalos', 'Alola', 'Galar', 'Hisui', 'Paldea', 'Other'
+    ];
+
+    let currentUser = null;
+    let cards = [];
+    let activeRegion = 'ALL';
+
+    // Populate region dropdown
+    const regionSelect = document.getElementById('cardRegion');
+    REGIONS.forEach(r => {
+      const opt = document.createElement('option');
+      opt.value = r;
+      opt.textContent = r;
+      regionSelect.appendChild(opt);
+    });
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('statusToast');
+      toast.textContent = msg;
+      toast.classList.toggle('error', isError);
+      toast.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    // --- Authentication (Google OAuth only via Supabase) ---
+
+    async function signInWithGoogle() {
+      const btn = document.getElementById('googleLoginBtn');
+      btn.disabled = true;
+
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin + window.location.pathname
+        }
+      });
+
+      if (error) {
+        showToast('Login failed: ' + error.message, true);
+        btn.disabled = false;
+      }
+    }
+
+    async function signOut() {
+      const { error } = await sb.auth.signOut();
+      if (error) {
+        showToast('Sign out failed: ' + error.message, true);
+      } else {
+        showToast('Signed out');
+      }
+    }
+
+    async function handleSession(session) {
+      const loginScreen = document.getElementById('loginScreen');
+      const appContainer = document.getElementById('appContainer');
+
+      if (session && session.user) {
+        currentUser = session.user;
+        loginScreen.classList.add('hidden');
+        appContainer.classList.remove('hidden');
+
+        // Display user info from Google OAuth metadata
+        document.getElementById('userEmail').textContent =
+          currentUser.user_metadata?.full_name || currentUser.email;
+
+        const avatarEl = document.getElementById('userAvatar');
+        if (currentUser.user_metadata?.avatar_url) {
+          avatarEl.src = currentUser.user_metadata.avatar_url;
+          avatarEl.classList.remove('hidden');
+        } else {
+          avatarEl.classList.add('hidden');
+        }
+
+        await loadCards();
+      } else {
+        currentUser = null;
+        cards = [];
+        appContainer.classList.add('hidden');
+        loginScreen.classList.remove('hidden');
+        document.getElementById('googleLoginBtn').disabled = false;
+      }
+    }
+
+    // Listen for auth state changes (handles OAuth redirect token exchange & token refresh)
+    sb.auth.onAuthStateChange((_event, session) => {
+      handleSession(session);
+    });
+
+    // Check existing session on initial load
+    sb.auth.getSession().then(({ data: { session } }) => {
+      handleSession(session);
+    });
+
+    // --- Supabase Database CRUD ---
+
+    async function loadCards() {
+      const container = document.getElementById('collectionContainer');
+      container.innerHTML = '<div class="empty-state">Loading your collection...</div>';
+
+      const { data, error } = await sb
+        .from('cards')
+        .select('*')
+        .order('created_at', { ascending: true });
+
+      if (error) {
+        showToast('Failed to load cards: ' + error.message, true);
+        container.innerHTML = '<div class="empty-state">Could not load cards. Check your Supabase connection.</div>';
+        return;
+      }
+
+      cards = data || [];
+      render();
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const submitBtn = document.getElementById('submitBtn');
+      const editId = document.getElementById('editId').value;
+      const payload = {
+        number: document.getElementById('cardNumber').value.trim(),
+        name: document.getElementById('cardName').value.trim(),
+        type: document.getElementById('cardType').value,
+        region: document.getElementById('cardRegion').value,
+        qty: Math.max(1, parseInt(document.getElementById('cardQty').value, 10) || 1)
+      };
+
+      submitBtn.disabled = true;
+
+      if (editId) {
+        const { data, error } = await sb
+          .from('cards')
+          .update(payload)
+          .eq('id', editId)
+          .select()
+          .single();
+
+        if (error) {
+          showToast('Update failed: ' + error.message, true);
+        } else {
+          const idx = cards.findIndex(c => c.id === editId);
+          if (idx !== -1) cards[idx] = data;
+          showToast('Card updated!');
+          resetForm();
+          render();
+        }
+      } else {
+        const { data, error } = await sb
+          .from('cards')
+          .insert([{ ...payload, user_id: currentUser.id }])
+          .select()
+          .single();
+
+        if (error) {
+          showToast('Failed to add card: ' + error.message, true);
+        } else {
+          cards.push(data);
+          showToast('Card added!');
+          resetForm();
+          render();
+        }
+      }
+
+      submitBtn.disabled = false;
+    }
+
+    function resetForm() {
+      document.getElementById('cardForm').reset();
+      document.getElementById('editId').value = '';
+      document.getElementById('submitBtn').textContent = 'Add Card';
+      document.getElementById('cancelEditBtn').style.display = 'none';
+    }
+
+    function editCard(id) {
+      const card = cards.find(c => c.id === id);
+      if (!card) return;
+      document.getElementById('editId').value = card.id;
+      document.getElementById('cardNumber').value = card.number;
+      document.getElementById('cardName').value = card.name;
+      document.getElementById('cardType').value = card.type;
+      document.getElementById('cardRegion').value = card.region;
+      document.getElementById('cardQty').value = card.qty;
+      document.getElementById('submitBtn').textContent = 'Update Card';
+      document.getElementById('cancelEditBtn').style.display = 'inline-block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function deleteCard(id) {
+      if (!confirm('Delete this card from your collection?')) return;
+
+      const { error } = await sb
+        .from('cards')
+        .delete()
+        .eq('id', id);
+
+      if (error) {
+        showToast('Delete failed: ' + error.message, true);
+        return;
+      }
+
+      cards = cards.filter(c => c.id !== id);
+      showToast('Card deleted');
+      render();
+    }
+
+    async function changeQty(id, delta) {
+      const card = cards.find(c => c.id === id);
+      if (!card) return;
+
+      const newQty = Math.max(1, card.qty + delta);
+      if (newQty === card.qty) return;
+
+      const { error } = await sb
+        .from('cards')
+        .update({ qty: newQty })
+        .eq('id', id);
+
+      if (error) {
+        showToast('Failed to update quantity: ' + error.message, true);
+        return;
+      }
+
+      card.qty = newQty;
+      showToast('Quantity updated');
+      render();
+    }
+
+    // --- UI Rendering ---
+
+    function getBadgeClass(type) {
+      if (type === 'Normal') return 'badge-normal';
+      if (type === 'Holo' || type === 'Reverse Holo') return 'badge-holo';
+      if (type === 'EX' || type === 'ex' || type === 'GX') return 'badge-ex';
+      if (type === 'V' || type === 'VMAX' || type === 'VSTAR') return 'badge-v';
+      return 'badge-rare';
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function render() {
+      const search = document.getElementById('searchInput').value.trim().toLowerCase();
+      const typeFilter = document.getElementById('typeFilter').value;
+      const sortBy = document.getElementById('sortBy').value;
+
+      const totalCopies = cards.reduce((sum, c) => sum + c.qty, 0);
+      document.getElementById('statsText').textContent =
+        `${cards.length} unique card${cards.length === 1 ? '' : 's'} • ${totalCopies} total`;
+
+      const tabsEl = document.getElementById('regionTabs');
+      tabsEl.innerHTML = '';
+
+      const addTab = (regionKey, label, count) => {
+        const btn = document.createElement('button');
+        btn.className = 'tab' + (activeRegion === regionKey ? ' active' : '');
+        btn.textContent = `${label} (${count})`;
+        btn.onclick = () => { activeRegion = regionKey; render(); };
+        tabsEl.appendChild(btn);
+      };
+
+      addTab('ALL', 'All Regions', cards.length);
+      REGIONS.forEach(r => {
+        const count = cards.filter(c => c.region === r).length;
+        if (count > 0 || activeRegion === r) addTab(r, r, count);
+      });
+
+      let filtered = cards.filter(c => {
+        if (activeRegion !== 'ALL' && c.region !== activeRegion) return false;
+        if (typeFilter !== 'ALL' && c.type !== typeFilter) return false;
+        if (search && !c.name.toLowerCase().includes(search) && !c.number.toLowerCase().includes(search)) {
+          return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (sortBy === 'number') return a.number.localeCompare(b.number, undefined, { numeric: true });
+        if (sortBy === 'name') return a.name.localeCompare(b.name);
+        return a.type.localeCompare(b.type);
+      });
+
+      const container = document.getElementById('collectionContainer');
+      container.innerHTML = '';
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="empty-state">No cards found. Add your first card above!</div>';
+        return;
+      }
+
+      const regionsToShow = activeRegion === 'ALL' ? REGIONS : [activeRegion];
+      regionsToShow.forEach(region => {
+        const regionCards = filtered.filter(c => c.region === region);
+        if (regionCards.length === 0) return;
+
+        const section = document.createElement('div');
+        section.className = 'region-section';
+
+        const regionTotal = regionCards.reduce((s, c) => s + c.qty, 0);
+        section.innerHTML = `
+          <div class="region-header">
+            <h2>${escapeHtml(region)}</h2>
+            <span class="region-count">${regionCards.length} unique • ${regionTotal} total</span>
+          </div>
+          <div class="card-grid"></div>
+        `;
+
+        const grid = section.querySelector('.card-grid');
+        regionCards.forEach(card => {
+          const el = document.createElement('div');
+          el.className = 'card-item';
+          el.innerHTML = `
+            <div class="card-top">
+              <div class="card-name">${escapeHtml(card.name)}</div>
+              <span class="card-number">${escapeHtml(card.number)}</span>
+            </div>
+            <div class="badges">
+              <span class="badge ${getBadgeClass(card.type)}">${escapeHtml(card.type)}</span>
+            </div>
+            <div class="card-footer">
+              <div class="qty-controls">
+                <button class="secondary small" onclick="changeQty('${card.id}', -1)">-</button>
+                <span class="qty-val">x${card.qty}</span>
+                <button class="secondary small" onclick="changeQty('${card.id}', 1)">+</button>
+              </div>
+              <div>
+                <button class="secondary small" onclick="editCard('${card.id}')">Edit</button>
+                <button class="danger small" onclick="deleteCard('${card.id}')">Del</button>
+              </div>
+            </div>
+          `;
+          grid.appendChild(el);
+        });
+
+        container.appendChild(section);
+      });
+    }
+  </script>
+</body>
+</html>
