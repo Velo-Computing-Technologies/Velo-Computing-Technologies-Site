@@ -45,7 +45,7 @@
 <body>
   <main>
     <h1>Privacy Policy &mdash; Velo Digital Photo Frame</h1>
-    <p class="meta"><strong>Last updated:</strong> December 27, 2026</p>
+    <p class="meta"><strong>Last updated:</strong> January 2, 2027</p>
 
     <h2>1. Overview</h2>
     <p>
@@ -60,30 +60,47 @@
 
     <h2>2. Google Photos Picker Access</h2>
     <p>
-      Our software connects to Google purely to enable the <strong>Google Photos Picker</strong>
-      (<code>photospicker.mediaitems.readonly</code>). Through this permission, the frame only reads
-      the exact images and video clips you choose inside Google's selection window. We cannot browse,
-      scan, or view your broader photo library.
+      Our software connects to Google using the <strong>Google Photos Picker</strong>
+      scope (<code>photospicker.mediaitems.readonly</code>). Through this permission, the application only
+      reads the specific photos or videos you actively select in Google's picker session. We cannot browse,
+      scan, or list your full Google Photos library.
     </p>
 
-    <h2>3. Data Handling &amp; Retention</h2>
+    <h2>3. Data Storage, Retention &amp; Deletion</h2>
     <p>
-      Your chosen media files and short-lived login credentials remain strictly on the frame hardware
-      to render your slideshow. Velo Computing Technologies never transmits your photos, login tokens,
-      or Google profile details to outside databases, nor do we sell or distribute this information to anyone.
+      Selected media items and OAuth tokens are used solely to populate and display your digital photo frame
+      slideshow. Short-lived Picker media URLs are fetched only to transfer user-selected items into the
+      user's configured frame/storage pipeline (such as local frame storage or a user-configured Supabase
+      project, if enabled). Cached media remains only while needed for display and can be removed at any
+      time by deleting the files from your frame/storage and revoking access.
     </p>
 
-    <h2>4. Compliance with Google Limited Use</h2>
+    <h2>4. Data Protection &amp; Security Safeguards</h2>
     <p>
-      Any data obtained through Google APIs by <strong>Velo Digital Photo Frame</strong> strictly follows
-      <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google's official API Services User Data Policy</a>,
-      including all Limited Use rules.
+      We protect data in transit and at rest using concrete technical safeguards:
+    </p>
+    <ul>
+      <li><strong>Encryption in transit:</strong> All OAuth exchanges, API requests, and media transfers enforce HTTPS/TLS (TLS 1.2+).</li>
+      <li><strong>Encryption at rest:</strong> Stored credentials, session records, and cached media rely on AES-256 or platform-managed encryption at rest where persisted.</li>
+      <li><strong>Access controls &amp; least privilege:</strong> OAuth tokens are scoped strictly to <code>photospicker.mediaitems.readonly</code>, access is restricted to authorized sessions/credentials, and raw access tokens are not logged or shared with third parties.</li>
+      <li><strong>Credential lifecycle:</strong> Tokens can be revoked immediately, and expired/unused session artifacts are purged.</li>
+    </ul>
+
+    <h2>5. Compliance with Google Limited Use</h2>
+    <p>
+      All data obtained through Google APIs by <strong>Velo Digital Photo Frame</strong> adheres to the
+      <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>,
+      including the Limited Use requirements. Google Photos data is not used for advertising, data brokering,
+      or training generalized AI/ML models.
     </p>
 
-    <h2>5. Disconnecting Your Account</h2>
+    <h2>6. Disconnecting Your Account &amp; Data Deletion Requests</h2>
     <p>
-      You can disconnect this frame and remove its permissions at any time by visiting the
-      <a href="https://accounts.google.com" target="_blank" rel="noopener noreferrer">Google Account Permissions page</a>.
+      You can revoke permissions at any time on the
+      <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account Permissions page</a>.
+      To request deletion assistance or report a privacy inquiry, email
+      <a href="mailto:harshavardhana.shastri@velocomputing.tech">harshavardhana.shastri@velocomputing.tech</a>
+      with your project/account details.
     </p>
   </main>
 </body>
